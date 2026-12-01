@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>90 NORTH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, energiek, rustig — een coach die je richting geeft, geen schreeuwende fitness-app
+   IDEA: een kompas; elke klant zet koers naar zijn eigen noorden in 90 dagen
+   PICTURE: groot kompas waarvan de ring vult met de dagen, naald op noord
+   COLOUR and TYPE: gebroken wit, antraciet, goudgeel #F2B60B als vlak en accent; Outfit
+   LAYOUT: mobiele app, één kolom, onderbalk met tabs, max 560px breed op desktop */
+:root{color-scheme:light dark;--bg:light-dark(#faf8f3,#16171a);--card:light-dark(#ffffff,#202227);--ink:light-dark(#22242a,#f1efe9);--mute:light-dark(#6c6f78,#a3a6ae);--line:light-dark(#e8e4da,#2e3138);--gold:#F2B60B;--gold2:light-dark(#fff3cc,#3a3115);--goldink:#2a2205}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:96px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:.02em}
+.logo svg{width:28px;height:28px}
+.langs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px}
+.langs button{border:0;background:none;color:var(--mute);font:600 13px Outfit,sans-serif;border-radius:99px;padding:7px 10px;min-height:34px;cursor:pointer}
+.langs button.on{background:var(--gold);color:var(--goldink)}
+main{padding:0 18px}
+h1{font-size:32px;line-height:1.05;margin:6px 0 6px;text-wrap:balance;font-weight:800}
+h2{font-size:20px;margin:0 0 8px;font-weight:600}
+p{margin:0 0 10px}.mute{color:var(--mute)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+.gold{background:var(--gold);color:var(--goldink);border-color:transparent}
+.gold .mute{color:#5a4a10}
+.hero{display:grid;justify-items:center;text-align:center;padding:8px 0 4px}
+.compass{width:min(78vw,300px);aspect-ratio:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:0;font:600 16px Outfit,sans-serif;cursor:pointer;text-decoration:none;background:var(--ink);color:var(--bg);width:100%}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.goldb{background:var(--gold);color:var(--goldink)}
+.gold .btn{background:var(--goldink);color:var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,textarea,select{width:100%;font:16px Outfit,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.steps{display:flex;gap:6px;margin:10px 0 4px}.steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--gold)}
+.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.area{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.area.on{border-color:var(--gold);background:var(--gold2)}
+.area b{display:block}.area input{margin-top:8px;padding:0;accent-color:var(--gold);border:0}
+.habit{display:grid;gap:10px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{aspect-ratio:1;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);font:600 12px Outfit,sans-serif;cursor:pointer;display:grid;place-items:center;min-height:40px}
+.day.on{background:var(--gold);border-color:var(--gold);color:var(--goldink)}
+.streak{font-weight:800;font-size:28px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--gold2)}
+.lock{text-align:center}.lock svg{width:44px;height:44px;margin:4px auto 8px;display:block}
+.plan{position:relative}.plan .price{font-size:36px;font-weight:800;line-height:1}.plan .price small{font-size:15px;font-weight:500;color:var(--mute)}
+.gold.plan .price small{color:#5a4a10}
+.plan ul{padding-left:20px;margin:12px 0 16px}.plan li{margin:4px 0}
+.ms{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;margin:10px 0}
+.ms span{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--goldink);display:grid;place-items:center;font-weight:800;font-size:13px}
+.lesson summary{cursor:pointer;font-weight:600;padding:6px 0;min-height:44px;display:flex;align-items:center}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
+nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav a{display:grid;justify-items:center;gap:2px;padding:6px 2px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600;min-height:52px;border-radius:12px}
+nav a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--ink)}nav a.on svg{stroke:var(--gold)}
+.demo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;margin:18px 0 6px}
+.demo select{width:auto;padding:6px 10px;font-size:14px}
+.day.sel{border-color:var(--ink);border-width:2px}.day span{line-height:1.2;text-align:center}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;width:100%;margin:8px 0}
+.ex b{display:block}.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800}
+.ex.on .chk{background:var(--gold);border-color:var(--gold);color:var(--goldink)}
+.plate{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center}
+.pl{width:110px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#7fb069 0 50%,var(--gold) 50% 75%,#e8c98a 75% 100%);box-shadow:0 0 0 8px var(--bg),0 0 0 10px var(--line);position:relative}
+.pl::after{content:'';position:absolute;right:-6px;top:6px;width:22px;height:22px;border-radius:50%;background:#c98a2b;box-shadow:0 0 0 3px var(--card)}
+.leg{list-style:none;padding:0;margin:0}.leg li{display:flex;gap:8px;align-items:center;margin:6px 0}.leg i{width:14px;height:14px;border-radius:4px;flex:none}
+.c0{background:#7fb069}.c1{background:var(--gold)}.c2{background:#e8c98a}.c3{background:#c98a2b}
+@media(max-width:380px){.plate{grid-template-columns:1fr;justify-items:center}}
+.comp{border-color:var(--gold);border-width:2px}.comp ul{margin:0;padding-left:20px}.comp li{margin:3px 0}
+.happy{margin:6px 0}.happy>span:first-child{color:var(--gold)}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}.cmp th{font-size:12px;font-weight:600;color:var(--mute);text-align:center;padding:6px 2px}.cmp td{padding:9px 4px;border-top:1px solid var(--line);text-align:center;font-weight:600}.cmp td:first-child{text-align:left;font-weight:400}.cmp td.no{color:var(--mute);font-weight:400}.cmp th:nth-child(3),.cmp td:nth-child(3){background:var(--gold2)}
+@media(max-width:400px){.cmp{font-size:12.5px}.cmp th{font-size:11px}}
+.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.phs{aspect-ratio:3/4;border:1.5px dashed var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden;position:relative;margin:0;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;background:var(--bg)}
+.phs:focus-within{outline:3px solid var(--gold)}.phs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phs input{position:absolute;opacity:0;width:1px;height:1px}.phn{position:absolute;left:6px;bottom:6px;font-size:11px;background:var(--card);color:var(--ink);padding:2px 6px;border-radius:6px}
+.phs .phl:not([hidden])+.phn{display:none}
+.cmpph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.cmpph figure{margin:0}.cmpph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block}.cmpph figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@keyframes spin{from{transform:rotate(-40deg)}to{transform:rotate(0)}}
+.needle{transform-origin:150px 130px;animation:spin 1.2s cubic-bezier(.2,.9,.3,1.2)}
+@media (prefers-reduced-motion:reduce){.needle{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" fill="none" stroke="#F2B60B" stroke-width="2.5"/><path d="M14 4l4 10h-8z" fill="#F2B60B"/><path d="M14 24l-4-10h8z" fill="currentColor" opacity=".35"/></svg>90 NORTH</div>
+  <div class="langs" id="langs"></div>
+</header>
+<main id="view"></main>
+</div>
+<nav><div id="nav"></div></nav>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+// ===== Instellingen: vul hier je echte links in =====
+const CONFIG={
+  supabaseUrl:'',                              // https://xxxx.supabase.co
+  supabaseKey:'',                              // anon / publishable key
+  coachName:'Elwin',
+  calendly:'https://calendly.com/',            // jouw Calendly-link voor de gratis kennismakingscall
+  stripe:{compass:'',expedition:'',commit:''}  // Stripe betaallinks per pakket (leeg = nog niet gekoppeld)
+};
+let PRESET=null;
+let KEY='n90';
+const sb=(window.supabase&&CONFIG.supabaseUrl)?window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey):null;
+let ME=null,PROF=null,CO=null;
+const CAL_OK=CONFIG.calendly.replace(/\/$/,'')!=='https://calendly.com';
+
+const T={
+nl:{loginT:'Inloggen',loginB:'Vul je e-mailadres in. Je krijgt een link om in te loggen, een wachtwoord heb je niet nodig.',loginBtn:'Stuur inloglink',loginSent:'Check je mail en tik op de link.',logout:'Uitloggen',fromCoach:'Bericht van',clients:'Klanten',noClients:'Nog geen klanten. Zodra iemand inlogt, staat hij hier.',tSubLbl:'Toelichting bij het schema',trainHelp:'Eén dag per regel, oefeningen met een streepje. Na | de sets of tijd.',photos:'Foto’s (optioneel)',sides:['Voorkant','Zijkant','Achterkant'],photoTip:'Zelfde plek, licht en houding, zodat je het verschil goed ziet. Je foto’s blijven alleen op je eigen telefoon.',pStart:'Start',pNow:'Nu',compare:'Vergelijk',measT:'Metingen',measB:'Houd je voortgang bij, bijvoorbeeld één keer per week op hetzelfde moment.',kg:'Gewicht (kg)',fat:'Vetpercentage (optioneel)',measAdd:'Meting opslaan',since:'sinds start',compT:'Compliment van de week',compIntro:['Wat een week!','Je bent echt goed bezig!','Hier mag je trots op zijn!'],compNone:'Nieuwe week, nieuwe kansen. Eén kleine stap vandaag telt al.',cTrain:'Je deed {n} trainingen',cHabit:'{n} keer "{h}" gedaan',cWater:'Gemiddeld {n} glazen water per dag',cMeal:'{n} maaltijden volgens plan',cHappy:'{n} happy moments vastgelegd',cGood:'Je schreef zelf: "{g}"',
+hapT:'Happy moment',hapQ:'Waar werd je vandaag blij van?',hapPh:'bv. koffie in de zon na mijn training',hapSave:'Bewaar',hapList:'Jouw happy moments',
+envT:'Je omgeving',envB:'Gewoonten lukken veel makkelijker als je omgeving meehelpt. Wat heb je al geregeld?',envItems:['Alleen gezonde dingen in huis','Een vriend of maatje die ook aan gezondheid werkt','Ingeschreven voor een wedstrijd of event','Vaste trainingsmomenten in mijn agenda','Sportkleding de avond ervoor klaarleggen','Telefoon buiten de slaapkamer','Gezonde snacks binnen handbereik, snoep uit zicht'],envAdd:'Eigen punt toevoegen',envPh:'bv. samen met mijn partner koken',add:'Toevoegen',
+evT:'Je doel-evenement',evB:'Schrijf je in voor een wedstrijd of event en train ernaartoe.',evName:'Welk evenement?',evDate:'Datum',daysTo:'nog {n} dagen',training:'Training',food:'Voeding',
+tTitle:'Trainingsschema',tWeek:'Week',tSub:'3 trainingen en 1 loopje per week. Tik een oefening aan als je hem gedaan hebt.',tTeam:'Schema van het team',tElwin:'Schema op maat van Elwin',rest:'Rustdag',restB:'Herstel hoort erbij. Wandel, rek of rust lekker uit.',todayTrain:'Training vandaag',doneAll:'Training voltooid',
+sess:[['Kracht A',[['Goblet squat','3×10'],['Push-ups','3×8–12'],['Dumbbell row','3×10 per arm'],['Plank','3×30 sec']]],['Rustig hardlopen',[['Wandelen als warming-up','5 min'],['Rustig hardlopen, je kunt nog praten','20–25 min'],['Uitwandelen en rekken','5 min']]],['Kracht B',[['Romanian deadlift','3×10'],['Lunges','3×8 per been'],['Shoulder press','3×10'],['Dead bug','3×10']]],['Intervallen',[['Inlopen','8 min'],['1 min snel, 1 min wandelen','6×'],['Uitlopen','5 min']]]],
+fTitle:'Eetschema',fSub:'Geen calorieën tellen: je hand is je meetlat.',plate:'Zo vul je je bord',plateItems:['½ groente','¼ eiwit: 1 handpalm','¼ koolhydraten: 1 vuist','Gezond vet: 1 duim'],water:'Water vandaag',glasses:'glazen',mealsT:'Maaltijden vandaag',or:'of',mealOk:'Gegeten volgens plan',
+meals:[['Ontbijt',['Griekse yoghurt met havermout, fruit en noten','Omelet van 2–3 eieren met groente en volkorenbrood']],['Lunch',['Volkoren wrap met kip, hummus en salade','Salade met tonijn, bonen en olijfolie']],['Tussendoor',['Fruit en een handje noten','Skyr of kwark']],['Diner',['Zalm of kip met zoete aardappel en groente','Linzencurry met rijst en spinazie']]],
+fNote:'Algemene richtlijnen. Heb je een medische aandoening, allergie of bijzondere voedingsbehoefte, overleg dan eerst met je arts of diëtist.',
+lockTr:'Je trainings- en eetschema maakt het team voor je, als onderdeel van Expedition.',ciBtn:'Start check-in',yourPlan:'Jouw pakket',seePlans:'Bekijk pakketten',
+today:'Vandaag',goals:'Doelen',habits:'Gewoonten',checkin:'Check-in',plans:'Pakketten',
+day:'Dag',of:'van 90',course:'Jouw koers',noGoal:'Nog geen doel gekozen',setGoal:'Kies je doel',
+nextMs:'Volgende mijlpaal',todayHabits:'Gewoonten vandaag',done:'gedaan',
+callT:'Gratis kennismakingscall',callB:'15 minuten met Elwin: waar wil je over 90 dagen staan, en welk pakket past bij jou?',callBtn:'Plan je call',
+nudgeT:'Klaar voor meer?',nudgeB:'Je hebt je doel. Met Expedition krijg je het volledige 90-dagenplan, gewoonten en feedback van het team. Je eerste €15 telt mee.',nudgeBtn:'Bekijk Expedition',
+g1:'Wat is belangrijk?',g1b:'Geef elk gebied een cijfer van 1 tot 10. Kies daarna het gebied waar een stap vooruit het meeste verschil maakt.',
+g2:'Waarom?',g2b:'Vraag jezelf drie keer "waarom". Het laatste antwoord is je echte motivatie.',why1:'Waarom wil ik dit?',why2:'En waarom is dat belangrijk?',why3:'Wat verandert er dan echt voor mij?',
+g3:'Maak het concreet',g3b:'Een goed doel is specifiek, meetbaar en haalbaar in 90 dagen.',gWhat:'Wat wil ik bereiken?',gMeasure:'Hoe meet ik het?',gWhy:'Hoe zeker ben ik dat het lukt? (1–10)',gWhyHint:'Lager dan 7? Maak het doel iets kleiner.',
+g4:'Mijlpalen',g4b:'Knip je doel in drie stukken van 30 dagen.',ms:'Mijlpaal',wk:'Acties deze week',
+next:'Volgende',back:'Terug',save:'Opslaan',saved:'Opgeslagen',myGoal:'Mijn 90-dagendoel',edit:'Aanpassen',
+areas:['Gezondheid','Energie & slaap','Werk','Relaties','Plezier & rust','Geld'],
+lockT:'Onderdeel van Expedition',lockB:'Met Expedition bouw je stap voor stap gezonde gewoonten op, met lessen en feedback van het team.',lockBtn:'Bekijk pakketten',
+lockC:'Wekelijkse check-ins zitten in Expedition en Commit.',
+hRule:'Begin met maximaal 2 gewoonten. Na 2 weken mag er een bij.',hNew:'Nieuwe gewoonte',hAnchor:'Na…',hAnchorPh:'mijn ochtendkoffie',hAct:'ga ik…',hActPh:'10 minuten wandelen',hAdd:'Toevoegen',hMax:'Eerst deze 2 volhouden 💪',streak:'dagen op rij',del:'Verwijderen',
+lessons:'Korte lessen',
+ls:[['Waarom klein beginnen werkt','Een gewoonte die je bijna niet kunt overslaan, houd je vol. Twee minuten is genoeg om te starten; groter maken komt later.'],['Koppel aan wat je al doet','Je dag zit vol vaste momenten: koffie, tandenpoetsen, de auto in. Hang je nieuwe gewoonte aan zo’n moment, dan hoef je er niet aan te denken.'],['Een dag gemist? Nooit twee','Eén keer overslaan maakt niets uit. Twee keer op rij is het begin van een nieuwe gewoonte. Pak het de volgende dag gewoon weer op.']],
+cT:'Wekelijkse check-in',cB:'Vijf minuten terugkijken, zodat je volgende week bijstuurt.',energy:'Energie',sleep:'Slaap',good:'Wat ging goed?',adjust:'Wat pas ik aan?',toElwin:'Vraag of bericht voor Elwin',send:'Check-in versturen',sent:'Check-in verstuurd',history:'Eerdere check-ins',
+pTitle:'Kies je koers',pSub:'Elk pakket start met 90 dagen. Daarna maandelijks opzegbaar.',pm:'/ maand',
+pC:['Compass','Leer goede doelen kiezen',['Elke maand je doel kiezen, stap voor stap','Ontdek wat écht belangrijk voor je is','Happy moments en compliment van de week','Gratis kennismakingscall']],
+pE:['Expedition','Je 90-dagenplan met het team',['Alles van Compass','90-dagenplan met mijlpalen en weekacties','Trainingsschema en eetschema van het team','Gewoonten, omgeving en doel-evenement','Wekelijkse check-in met feedback van het team']],
+pK:['Commit','Samen met Elwin',['Alles van Expedition','Trainings- en eetschema op maat van Elwin','2 calls per maand met Elwin','Persoonlijke feedback van Elwin op je check-ins','Direct contact tussen de calls']],
+sup:'Ondersteuning',supC:'Zelfstandig via de app',supE:'Het team, elke week',supK:'Elwin persoonlijk',cmpT:'Pakketten vergelijken',cmpRows:[['Doel kiezen (elke maand)','✓','✓','✓'],['Happy moments en compliment','✓','✓','✓'],['Gratis kennismakingscall','✓','✓','✓'],['90-dagenplan en mijlpalen','–','✓','✓'],['Trainingsschema','–','Team','Elwin'],['Eetschema','–','Team','Elwin'],['Gewoonten en omgeving','–','✓','✓'],['Wekelijkse check-in','–','Team','Elwin'],['Calls','–','–','2 per maand'],['Contact tussen calls','–','–','✓']],
+popular:'Meest gekozen',choose:'Start',current:'Jouw pakket',payFull:'Liever 90 dagen vooruit betalen? Je krijgt 10% korting.',payNote:'Betaling via Stripe. Betaallink wordt binnenkort gekoppeld.',
+demo:'Demo: bekijk als',sample:'Voorbeeldgegevens om de app te tonen.',reset:'Wis alles',resetQ:'Weet je het zeker? Tik nog een keer.'},
+en:{loginT:'Log in',loginB:'Enter your email. You will get a link to log in, no password needed.',loginBtn:'Send login link',loginSent:'Check your email and tap the link.',logout:'Log out',fromCoach:'Message from',clients:'Clients',noClients:'No clients yet. As soon as someone logs in, they show up here.',tSubLbl:'Note with the plan',trainHelp:'One day per line, exercises with a dash. After | the sets or time.',photos:'Photos (optional)',sides:['Front','Side','Back'],photoTip:'Same spot, light and pose, so you can see the difference. Your photos stay on your own phone only.',pStart:'Start',pNow:'Now',compare:'Compare',measT:'Measurements',measB:'Track your progress, for example once a week at the same time.',kg:'Weight (kg)',fat:'Body fat % (optional)',measAdd:'Save measurement',since:'since start',compT:'Compliment of the week',compIntro:['What a week!','You are doing really well!','You can be proud of this!'],compNone:'New week, new chances. One small step today already counts.',cTrain:'You did {n} workouts',cHabit:'"{h}" done {n} times',cWater:'On average {n} glasses of water a day',cMeal:'{n} meals according to plan',cHappy:'{n} happy moments saved',cGood:'You wrote yourself: "{g}"',
+hapT:'Happy moment',hapQ:'What made you happy today?',hapPh:'e.g. coffee in the sun after my workout',hapSave:'Save',hapList:'Your happy moments',
+envT:'Your environment',envB:'Habits are much easier when your surroundings help. What have you already set up?',envItems:['Only healthy food at home','A friend or buddy who also works on their health','Signed up for a race or event','Fixed training times in my calendar','Sports clothes ready the night before','Phone out of the bedroom','Healthy snacks within reach, sweets out of sight'],envAdd:'Add your own',envPh:'e.g. cook together with my partner',add:'Add',
+evT:'Your target event',evB:'Sign up for a race or event and train towards it.',evName:'Which event?',evDate:'Date',daysTo:'{n} days to go',training:'Training',food:'Nutrition',
+tTitle:'Training plan',tWeek:'Week',tSub:'3 workouts and 1 run a week. Tap an exercise when you have done it.',tTeam:'Plan by the team',tElwin:'Tailored by Elwin',rest:'Rest day',restB:'Recovery is part of it. Walk, stretch or simply rest.',todayTrain:'Training today',doneAll:'Workout complete',
+sess:[['Strength A',[['Goblet squat','3×10'],['Push-ups','3×8–12'],['Dumbbell row','3×10 per arm'],['Plank','3×30 sec']]],['Easy run',[['Walk to warm up','5 min'],['Easy run, you can still talk','20–25 min'],['Walk and stretch','5 min']]],['Strength B',[['Romanian deadlift','3×10'],['Lunges','3×8 per leg'],['Shoulder press','3×10'],['Dead bug','3×10']]],['Intervals',[['Warm-up jog','8 min'],['1 min fast, 1 min walk','6×'],['Cool-down jog','5 min']]]],
+fTitle:'Nutrition plan',fSub:'No counting calories: your hand is your measure.',plate:'How to fill your plate',plateItems:['½ vegetables','¼ protein: 1 palm','¼ carbs: 1 fist','Healthy fat: 1 thumb'],water:'Water today',glasses:'glasses',mealsT:'Meals today',or:'or',mealOk:'Ate according to plan',
+meals:[['Breakfast',['Greek yoghurt with oats, fruit and nuts','2–3 egg omelette with vegetables and wholegrain bread']],['Lunch',['Wholegrain wrap with chicken, hummus and salad','Salad with tuna, beans and olive oil']],['Snack',['Fruit and a handful of nuts','Skyr or quark']],['Dinner',['Salmon or chicken with sweet potato and vegetables','Lentil curry with rice and spinach']]],
+fNote:'General guidelines. If you have a medical condition, allergy or special dietary needs, check with your doctor or dietitian first.',
+lockTr:'The team builds your training and nutrition plan for you as part of Expedition.',ciBtn:'Start check-in',yourPlan:'Your plan',seePlans:'See plans',
+today:'Today',goals:'Goals',habits:'Habits',checkin:'Check-in',plans:'Plans',
+day:'Day',of:'of 90',course:'Your course',noGoal:'No goal chosen yet',setGoal:'Choose your goal',
+nextMs:'Next milestone',todayHabits:'Habits today',done:'done',
+callT:'Free intro call',callB:'15 minutes with Elwin: where do you want to be in 90 days, and which plan fits you?',callBtn:'Book your call',
+nudgeT:'Ready for more?',nudgeB:'You have your goal. Expedition gives you the full 90-day plan, habits and feedback from the team. Your first €15 counts towards it.',nudgeBtn:'See Expedition',
+g1:'What matters?',g1b:'Score each area from 1 to 10. Then pick the area where a step forward makes the biggest difference.',
+g2:'Why?',g2b:'Ask yourself "why" three times. The last answer is your real motivation.',why1:'Why do I want this?',why2:'And why does that matter?',why3:'What really changes for me then?',
+g3:'Make it concrete',g3b:'A good goal is specific, measurable and doable in 90 days.',gWhat:'What do I want to achieve?',gMeasure:'How will I measure it?',gWhy:'How sure am I that I can do it? (1–10)',gWhyHint:'Below 7? Make the goal a little smaller.',
+g4:'Milestones',g4b:'Split your goal into three 30-day pieces.',ms:'Milestone',wk:'Actions this week',
+next:'Next',back:'Back',save:'Save',saved:'Saved',myGoal:'My 90-day goal',edit:'Edit',
+areas:['Health','Energy & sleep','Work','Relationships','Fun & rest','Money'],
+lockT:'Part of Expedition',lockB:'With Expedition you build healthy habits step by step, with lessons and feedback from the team.',lockBtn:'See plans',
+lockC:'Weekly check-ins are part of Expedition and Commit.',
+hRule:'Start with no more than 2 habits. After 2 weeks you can add one.',hNew:'New habit',hAnchor:'After…',hAnchorPh:'my morning coffee',hAct:'I will…',hActPh:'walk for 10 minutes',hAdd:'Add',hMax:'Keep these 2 going first 💪',streak:'days in a row',del:'Remove',
+lessons:'Short lessons',
+ls:[['Why starting small works','A habit you can barely skip is a habit you keep. Two minutes is enough to start; making it bigger comes later.'],['Link it to what you already do','Your day is full of fixed moments: coffee, brushing your teeth, getting in the car. Hang your new habit on one of them and you won’t have to remember it.'],['Missed a day? Never two','Skipping once doesn’t matter. Twice in a row is the start of a new habit. Just pick it up again the next day.']],
+cT:'Weekly check-in',cB:'Five minutes of looking back, so you can adjust next week.',energy:'Energy',sleep:'Sleep',good:'What went well?',adjust:'What will I adjust?',toElwin:'Question or message for Elwin',send:'Send check-in',sent:'Check-in sent',history:'Earlier check-ins',
+pTitle:'Choose your course',pSub:'Every plan starts with 90 days. After that, cancel monthly.',pm:'/ month',
+pC:['Compass','Learn to choose good goals',['Choose your goal every month, step by step','Discover what really matters to you','Happy moments and compliment of the week','Free intro call']],
+pE:['Expedition','Your 90-day plan with the team',['Everything in Compass','90-day plan with milestones and weekly actions','Training and nutrition plan by the team','Habits, environment and target event','Weekly check-in with team feedback']],
+pK:['Commit','Together with Elwin',['Everything in Expedition','Training and nutrition plan tailored by Elwin','2 calls a month with Elwin','Personal feedback from Elwin on your check-ins','Direct contact between calls']],
+sup:'Support',supC:'On your own, through the app',supE:'The team, every week',supK:'Elwin personally',cmpT:'Compare plans',cmpRows:[['Choose your goal (monthly)','✓','✓','✓'],['Happy moments and compliment','✓','✓','✓'],['Free intro call','✓','✓','✓'],['90-day plan and milestones','–','✓','✓'],['Training plan','–','Team','Elwin'],['Nutrition plan','–','Team','Elwin'],['Habits and environment','–','✓','✓'],['Weekly check-in','–','Team','Elwin'],['Calls','–','–','2 a month'],['Contact between calls','–','–','✓']],
+popular:'Most chosen',choose:'Start',current:'Your plan',payFull:'Prefer to pay 90 days upfront? You get 10% off.',payNote:'Payment via Stripe. Payment link coming soon.',
+demo:'Demo: view as',sample:'Sample data to show the app.',reset:'Clear all',resetQ:'Are you sure? Tap again.'},
+pt:{loginT:'Entrar',loginB:'Escreve o teu e-mail. Recebes um link para entrar, sem palavra-passe.',loginBtn:'Enviar link',loginSent:'Vê o teu e-mail e toca no link.',logout:'Sair',fromCoach:'Mensagem de',clients:'Clientes',noClients:'Ainda sem clientes. Assim que alguém entrar, aparece aqui.',tSubLbl:'Nota sobre o plano',trainHelp:'Um dia por linha, exercícios com um hífen. Depois de | as séries ou o tempo.',photos:'Fotos (opcional)',sides:['Frente','Lado','Costas'],photoTip:'Mesmo sítio, luz e postura, para veres bem a diferença. As tuas fotos ficam só no teu telemóvel.',pStart:'Início',pNow:'Agora',compare:'Comparar',measT:'Medições',measB:'Acompanha o teu progresso, por exemplo uma vez por semana à mesma hora.',kg:'Peso (kg)',fat:'Gordura corporal % (opcional)',measAdd:'Guardar medição',since:'desde o início',compT:'Elogio da semana',compIntro:['Que semana!','Estás mesmo a ir bem!','Podes ter orgulho nisto!'],compNone:'Nova semana, novas oportunidades. Um pequeno passo hoje já conta.',cTrain:'Fizeste {n} treinos',cHabit:'"{h}" feito {n} vezes',cWater:'Em média {n} copos de água por dia',cMeal:'{n} refeições conforme o plano',cHappy:'{n} momentos felizes guardados',cGood:'Tu próprio escreveste: "{g}"',
+hapT:'Momento feliz',hapQ:'O que te deixou feliz hoje?',hapPh:'ex. café ao sol depois do treino',hapSave:'Guardar',hapList:'Os teus momentos felizes',
+envT:'O teu ambiente',envB:'Os hábitos são muito mais fáceis quando o teu ambiente ajuda. O que já preparaste?',envItems:['Só comida saudável em casa','Um amigo ou parceiro que também cuida da saúde','Inscrito numa prova ou evento','Horários fixos de treino na agenda','Roupa de treino preparada na noite anterior','Telemóvel fora do quarto','Snacks saudáveis à mão, doces fora de vista'],envAdd:'Adicionar o teu',envPh:'ex. cozinhar com o meu parceiro',add:'Adicionar',
+evT:'O teu evento-objetivo',evB:'Inscreve-te numa prova ou evento e treina para isso.',evName:'Que evento?',evDate:'Data',daysTo:'faltam {n} dias',training:'Treino',food:'Nutrição',
+tTitle:'Plano de treino',tWeek:'Semana',tSub:'3 treinos e 1 corrida por semana. Toca num exercício quando o fizeres.',tTeam:'Plano da equipa',tElwin:'Plano à medida pelo Elwin',rest:'Dia de descanso',restB:'A recuperação faz parte. Caminha, alonga ou descansa.',todayTrain:'Treino de hoje',doneAll:'Treino concluído',
+sess:[['Força A',[['Goblet squat','3×10'],['Flexões','3×8–12'],['Remada com halter','3×10 por braço'],['Prancha','3×30 seg']]],['Corrida leve',[['Caminhar para aquecer','5 min'],['Corrida leve, ainda consegues falar','20–25 min'],['Caminhar e alongar','5 min']]],['Força B',[['Peso morto romeno','3×10'],['Afundos','3×8 por perna'],['Press de ombros','3×10'],['Dead bug','3×10']]],['Intervalos',[['Aquecimento a trote','8 min'],['1 min rápido, 1 min a caminhar','6×'],['Retorno à calma','5 min']]]],
+fTitle:'Plano alimentar',fSub:'Sem contar calorias: a tua mão é a tua medida.',plate:'Como encher o teu prato',plateItems:['½ legumes','¼ proteína: 1 palma','¼ hidratos: 1 punho','Gordura saudável: 1 polegar'],water:'Água hoje',glasses:'copos',mealsT:'Refeições de hoje',or:'ou',mealOk:'Comi conforme o plano',
+meals:[['Pequeno-almoço',['Iogurte grego com aveia, fruta e frutos secos','Omelete de 2–3 ovos com legumes e pão integral']],['Almoço',['Wrap integral com frango, húmus e salada','Salada com atum, feijão e azeite']],['Lanche',['Fruta e um punhado de frutos secos','Skyr ou queijo fresco batido']],['Jantar',['Salmão ou frango com batata-doce e legumes','Caril de lentilhas com arroz e espinafres']]],
+fNote:'Orientações gerais. Se tens uma condição médica, alergia ou necessidades alimentares especiais, fala primeiro com o teu médico ou nutricionista.',
+lockTr:'A equipa faz o teu plano de treino e alimentar, como parte do Expedition.',ciBtn:'Começar check-in',yourPlan:'O teu plano',seePlans:'Ver planos',
+today:'Hoje',goals:'Objetivos',habits:'Hábitos',checkin:'Check-in',plans:'Planos',
+day:'Dia',of:'de 90',course:'O teu rumo',noGoal:'Ainda sem objetivo',setGoal:'Escolhe o teu objetivo',
+nextMs:'Próxima meta',todayHabits:'Hábitos de hoje',done:'feito',
+callT:'Chamada de apresentação grátis',callB:'15 minutos com o Elwin: onde queres estar daqui a 90 dias, e que plano é o certo para ti?',callBtn:'Marca a tua chamada',
+nudgeT:'Pronto para mais?',nudgeB:'Já tens o teu objetivo. Com o Expedition tens o plano completo de 90 dias, hábitos e feedback da equipa. Os teus primeiros €15 contam.',nudgeBtn:'Ver Expedition',
+g1:'O que é importante?',g1b:'Dá a cada área uma nota de 1 a 10. Depois escolhe a área onde um passo em frente faz mais diferença.',
+g2:'Porquê?',g2b:'Pergunta-te três vezes "porquê". A última resposta é a tua verdadeira motivação.',why1:'Porque quero isto?',why2:'E porque é que isso é importante?',why3:'O que muda realmente para mim?',
+g3:'Torna-o concreto',g3b:'Um bom objetivo é específico, mensurável e possível em 90 dias.',gWhat:'O que quero alcançar?',gMeasure:'Como vou medir?',gWhy:'Quão confiante estou de que vou conseguir? (1–10)',gWhyHint:'Abaixo de 7? Torna o objetivo um pouco mais pequeno.',
+g4:'Metas',g4b:'Divide o teu objetivo em três partes de 30 dias.',ms:'Meta',wk:'Ações desta semana',
+next:'Seguinte',back:'Voltar',save:'Guardar',saved:'Guardado',myGoal:'O meu objetivo de 90 dias',edit:'Editar',
+areas:['Saúde','Energia e sono','Trabalho','Relações','Lazer e descanso','Dinheiro'],
+lockT:'Faz parte do Expedition',lockB:'Com o Expedition crias hábitos saudáveis passo a passo, com lições e feedback da equipa.',lockBtn:'Ver planos',
+lockC:'Os check-ins semanais fazem parte do Expedition e do Commit.',
+hRule:'Começa com no máximo 2 hábitos. Depois de 2 semanas podes juntar mais um.',hNew:'Novo hábito',hAnchor:'Depois de…',hAnchorPh:'o meu café da manhã',hAct:'vou…',hActPh:'caminhar 10 minutos',hAdd:'Adicionar',hMax:'Primeiro mantém estes 2 💪',streak:'dias seguidos',del:'Remover',
+lessons:'Lições curtas',
+ls:[['Porque começar pequeno funciona','Um hábito que quase não consegues saltar é um hábito que manténs. Dois minutos chegam para começar; aumentar vem depois.'],['Liga-o ao que já fazes','O teu dia está cheio de momentos fixos: café, lavar os dentes, entrar no carro. Junta o novo hábito a um deles e não precisas de te lembrar.'],['Falhaste um dia? Nunca dois','Falhar uma vez não faz mal. Duas vezes seguidas é o início de um novo hábito. Retoma no dia seguinte.']],
+cT:'Check-in semanal',cB:'Cinco minutos a olhar para trás, para ajustares a próxima semana.',energy:'Energia',sleep:'Sono',good:'O que correu bem?',adjust:'O que vou ajustar?',toElwin:'Pergunta ou mensagem para o Elwin',send:'Enviar check-in',sent:'Check-in enviado',history:'Check-ins anteriores',
+pTitle:'Escolhe o teu rumo',pSub:'Todos os planos começam com 90 dias. Depois, cancelas quando quiseres, mês a mês.',pm:'/ mês',
+pC:['Compass','Aprende a escolher bons objetivos',['Escolhe o teu objetivo todos os meses, passo a passo','Descobre o que é realmente importante','Momentos felizes e elogio da semana','Chamada de apresentação grátis']],
+pE:['Expedition','O teu plano de 90 dias com a equipa',['Tudo do Compass','Plano de 90 dias com metas e ações semanais','Plano de treino e alimentar da equipa','Hábitos, ambiente e evento-objetivo','Check-in semanal com feedback da equipa']],
+pK:['Commit','Juntos com o Elwin',['Tudo do Expedition','Plano de treino e alimentar à medida pelo Elwin','2 chamadas por mês com o Elwin','Feedback pessoal do Elwin nos teus check-ins','Contacto direto entre chamadas']],
+sup:'Apoio',supC:'Sozinho, através da app',supE:'A equipa, todas as semanas',supK:'O Elwin pessoalmente',cmpT:'Comparar planos',cmpRows:[['Escolher objetivo (mensal)','✓','✓','✓'],['Momentos felizes e elogio','✓','✓','✓'],['Chamada de apresentação grátis','✓','✓','✓'],['Plano de 90 dias e metas','–','✓','✓'],['Plano de treino','–','Equipa','Elwin'],['Plano alimentar','–','Equipa','Elwin'],['Hábitos e ambiente','–','✓','✓'],['Check-in semanal','–','Equipa','Elwin'],['Chamadas','–','–','2 por mês'],['Contacto entre chamadas','–','–','✓']],
+popular:'Mais escolhido',choose:'Começar',current:'O teu plano',payFull:'Preferes pagar 90 dias adiantado? Tens 10% de desconto.',payNote:'Pagamento via Stripe. Link de pagamento disponível em breve.',
+demo:'Demo: ver como',sample:'Dados de exemplo para mostrar a app.',reset:'Apagar tudo',resetQ:'Tens a certeza? Toca outra vez.'}
+};
+const PRICES={compass:15,expedition:49,commit:179};
+const RANK={compass:0,expedition:1,commit:2};
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const today=new Date();
+const sampleLog=()=>{const l={};for(let i=1;i<=12;i++)if(i!==5)l[iso(addDays(today,-i))]=true;return l};
+const SAMPLE=()=>({lang:'nl',plan:'expedition',start:iso(addDays(today,-23)),step:4,sample:true,
+ scores:[5,4,7,6,4,6],area:0,why:['Ik wil me fitter voelen','Dan heb ik meer energie voor mijn werk en gezin','Ik voel me weer sterk en zelfverzekerd'],
+ goal:{what:'In 90 dagen 3 keer per week sporten en 5 km hardlopen onder 30 minuten',measure:'Trainingen afvinken, 5 km-tijd elke maand meten',conf:8},
+ ms:['Elke week 3 trainingen, eerste 5 km lopen','5 km in 33 minuten','5 km onder 30 minuten'],
+ wk:['Ma, wo, za trainen','Zondag 3 km rustig lopen'],
+ habits:[{a:'mijn ochtendkoffie',b:'10 minuten wandelen',log:sampleLog()},{a:'het avondeten',b:'mijn sportkleding klaarleggen',log:{}}],
+ checkins:[{d:iso(addDays(today,-7)),e:4,s:3,g:'Alle 3 trainingen gedaan',a:'Eerder naar bed'}],train:{},food:{},happy:[{d:iso(addDays(today,-1)),x:'Eerste 5 km zonder te stoppen gelopen'},{d:iso(addDays(today,-3)),x:'Koffie in de zon na mijn training'},{d:iso(addDays(today,-6)),x:'Samen gezond gekookt'}],env:{c:[0,2,3,4],own:[]},event:{n:'10 km hardloopwedstrijd',d:iso(addDays(today,67))}});
+
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)S=PRESET?JSON.parse(JSON.stringify(PRESET.state)):SAMPLE();
+const norm=()=>{S.train=S.train||{};S.food=S.food||{};S.happy=S.happy||[];S.env=S.env||{c:[],own:[]};S.event=S.event||{n:'',d:''};S.meas=S.meas||[];S.habits=S.habits||[];S.checkins=S.checkins||[]};norm();
+const BLANK=()=>({lang:'nl',plan:'compass',start:iso(today),step:0,scores:[5,5,5,5,5,5],area:0,why:['','',''],goal:{what:'',measure:'',conf:7},ms:['','',''],wk:['','',''],habits:[],checkins:[],train:{},food:{},meas:[],happy:[],env:{c:[],own:[]},event:{n:'',d:''}});
+let cst;const cloudSave=()=>{if(!sb||!ME)return;clearTimeout(cst);cst=setTimeout(()=>sb.from('client_state').upsert({user_id:ME.id,data:S,updated_at:new Date().toISOString()}).then(({error})=>{if(error)toast(error.message)}),700)};S.train=S.train||{};S.food=S.food||{};S.happy=S.happy||[];S.env=S.env||{c:[],own:[]};S.event=S.event||{n:'',d:''};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudSave()};
+const t=k=>T[S.lang][k]??T.en[k];
+const after=()=>t('hAnchor').replace('…','');
+const has=p=>RANK[S.plan]>=RANK[p];
+const dayNo=()=>Math.min(90,Math.max(1,Math.floor((today-new Date(S.start))/864e5)+1));
+
+const view=document.getElementById('view'),toastEl=document.getElementById('toast');
+let tt;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),1800)};
+
+const ICON={today:'<circle cx="12" cy="12" r="9"/><path d="M12 5l2.5 7h-5z"/>',goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',habits:'<path d="M5 12l4 4L19 6"/>',checkin:'<path d="M4 5h16v11H8l-4 4z"/>',plans:'<path d="M4 20l6-14 4 8 2-4 4 10z"/>',training:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',food:'<path d="M4 11h16a8 8 0 01-16 0z"/><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>'};
+const TABS=['today','goals','training','food','habits'];const ROUTES=[...TABS,'checkin','plans','coach'];
+const SCHED={0:0,2:1,4:2,5:3};const jd=d=>(d.getDay()+6)%7;let selDay=jd(new Date());
+
+function compassSVG(){
+ const d=dayNo(),C=2*Math.PI*128,f=d/90;
+ const ticks=Array.from({length:36},(_,i)=>{const a=i*10*Math.PI/180,r1=i%9?138:132;return `<line x1="${150+Math.sin(a)*r1}" y1="${150-Math.cos(a)*r1}" x2="${150+Math.sin(a)*144}" y2="${150-Math.cos(a)*144}" stroke="var(--mute)" stroke-width="${i%9?1:2}" opacity=".5"/>`}).join('');
+ return `<svg class="compass" viewBox="0 0 300 300" role="img" aria-label="${t('day')} ${d} ${t('of')}">
+ <circle cx="150" cy="150" r="128" fill="var(--card)" stroke="var(--line)" stroke-width="14"/>
+ <circle cx="150" cy="150" r="128" fill="none" stroke="var(--gold)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 150 150)"/>
+ ${ticks}
+ <text x="150" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="var(--gold)">N</text>
+ <g class="needle"><path d="M150 60l13 70h-26z" fill="var(--gold)"/><path d="M150 158l-13-28h26z" fill="var(--mute)" opacity=".35"/><circle cx="150" cy="130" r="6" fill="var(--ink)"/></g>
+ <text x="150" y="206" text-anchor="middle" font-size="40" font-weight="800" fill="var(--ink)">${d}</text>
+ <text x="150" y="228" text-anchor="middle" font-size="13" fill="var(--mute)">${t('day')} ${d} ${t('of')}</text></svg>`}
+
+const streak=h=>{let n=0,d=new Date(today);if(!h.log[iso(d)])d=addDays(d,-1);while(h.log[iso(d)]){n++;d=addDays(d,-1)}return n};
+const lockCard=(msg)=>`<div class="card lock"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><h2>${t('lockT')}</h2><p class="mute">${msg||t('lockB')}</p><a class="btn goldb" href="#plans">${t('lockBtn')}</a></div>`;
+const callCard=()=>!CAL_OK?'':`<div class="card"><h2>${t('callT')}</h2><p class="mute">${t('callB')}</p><a class="btn alt" href="${esc(CONFIG.calendly)}" target="_blank" rel="noopener">${t('callBtn')}</a></div>`;
+
+function vToday(){
+ const g=S.goal&&S.goal.what;const d=dayNo();const mi=Math.min(2,Math.floor((d-1)/30));
+ let h=`<div class="hero">${compassSVG()}</div>`;
+ h+=`<div class="card gold"><p class="small mute">${t('course')}</p>${g?`<h2>${esc(S.goal.what)}</h2>`:`<h2>${t('noGoal')}</h2><a class="btn" href="#goals">${t('setGoal')}</a>`}</div>`;
+ h+=coachNote()+compliment()+eventCard();
+ if(g&&has('expedition')&&S.ms[mi])h+=`<div class="card"><p class="small mute">${t('nextMs')} · ${t('day')} ${(mi+1)*30}</p><h2>${esc(S.ms[mi])}</h2></div>`;
+ if(has('expedition')){const ss=sessFor(today);if(ss){const lg=S.train[iso(today)]||{},n=ss.s[1].filter((_,j)=>lg[j]).length;h+=`<a class="card" href="#training" style="display:block;color:inherit;text-decoration:none"><p class="small mute" style="margin:0">${t('todayTrain')} · ${n}/${ss.s[1].length}</p><h2 style="margin:4px 0 0">${ss.s[0]}</h2></a>`}}
+ if(has('expedition')&&S.habits.length){const k=iso(today);h+=`<div class="card"><h2>${t('todayHabits')}</h2>${S.habits.map((x,i)=>`<button class="area ${x.log[k]?'on':''}" data-tick="${i}" style="width:100%;margin:6px 0"><b>${esc(x.b)}</b><span class="small mute">${x.a?after()+' '+esc(x.a)+' · ':''}${streak(x)} ${t('streak')}</span></button>`).join('')}</div>`}
+h+=happyCard();
+ if(has('expedition'))h+=`<div class="card"><h2>${t('cT')}</h2><p class="mute">${t('cB')}</p><a class="btn alt" href="#checkin">${t('ciBtn')}</a></div>`;
+ if(S.plan==='compass'){if(d>=30)h+=`<div class="card"><span class="tag">${t('day')} ${d}</span><h2 style="margin-top:8px">${t('nudgeT')}</h2><p class="mute">${t('nudgeB')}</p><a class="btn goldb" href="#plans">${t('nudgeBtn')}</a></div>`;h+=callCard()}
+ if(!PRESET)h+=`<a class="card" href="#plans" style="display:flex;justify-content:space-between;align-items:center;color:inherit;text-decoration:none"><span><span class="small mute">${t('yourPlan')}</span><br><b>${S.plan[0].toUpperCase()+S.plan.slice(1)}</b></span><span class="small">${t('seePlans')} →</span></a>`;
+ return h}
+
+function vGoals(){
+ const st=S.step??0,max=has('expedition')?4:3;
+ if(st>=max&&S.goal.what)return goalSummary();
+ const bar=`<div class="steps">${Array.from({length:max},(_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;
+ const nav=`<div class="row" style="margin-top:16px">${st?`<button class="btn alt" data-step="${st-1}">${t('back')}</button>`:''}<button class="btn goldb" data-step="${st+1}">${st===max-1?t('save'):t('next')}</button></div>`;
+ let body='';
+ if(st===0)body=`<h1>${t('g1')}</h1><p class="mute">${t('g1b')}</p><div class="areas">${t('areas').map((a,i)=>`<div class="area ${S.area===i?'on':''}" data-area="${i}" role="button" tabindex="0"><b>${a}</b><span class="small mute">${S.scores[i]}/10</span><input type="range" min="1" max="10" value="${S.scores[i]}" data-score="${i}" aria-label="${a}"></div>`).join('')}</div>`;
+ if(st===1)body=`<h1>${t('g2')}</h1><p class="mute">${t('g2b')}</p><span class="tag">${t('areas')[S.area]}</span>${['why1','why2','why3'].map((k,i)=>`<label for="w${i}">${t(k)}</label><textarea id="w${i}" data-why="${i}">${esc(S.why[i])}</textarea>`).join('')}`;
+ if(st===2)body=`<h1>${t('g3')}</h1><p class="mute">${t('g3b')}</p><label for="gw">${t('gWhat')}</label><textarea id="gw" data-g="what">${esc(S.goal.what)}</textarea><label for="gm">${t('gMeasure')}</label><input id="gm" data-g="measure" value="${esc(S.goal.measure)}"><label for="gc">${t('gWhy')}: <span id="gcv">${S.goal.conf}</span></label><input id="gc" type="range" min="1" max="10" value="${S.goal.conf}" data-g="conf" style="accent-color:var(--gold);padding:0;border:0"><p class="small mute" id="gch" ${S.goal.conf<7?'':'hidden'}>${t('gWhyHint')}</p>`;
+ if(st===3)body=`<h1>${t('g4')}</h1><p class="mute">${t('g4b')}</p>${[0,1,2].map(i=>`<label for="m${i}">${t('ms')} ${i+1} · ${t('day')} ${(i+1)*30}</label><input id="m${i}" data-ms="${i}" value="${esc(S.ms[i])}">`).join('')}<label for="wk0">${t('wk')}</label>${[0,1,2].map(i=>`<input id="wk${i}" data-wk="${i}" value="${esc(S.wk[i]||'')}" style="margin-bottom:8px">`).join('')}`;
+ return bar+body+nav}
+
+
+
+const dbp=new Promise(res=>{try{const r=indexedDB.open('n90photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const memP={};
+const d2b=u=>{const [h,b]=u.split(','),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})};
+const pGetU=async(uid,k)=>{const ck=uid+'/'+k;if(memP[ck])return memP[ck];const {data}=await sb.storage.from('photos').createSignedUrl(uid+'/'+k+'.jpg',3600);if(data&&data.signedUrl)memP[ck]=data.signedUrl;return memP[ck]||null};
+const pPut=async(k,v)=>{memP[k]=v;if(sb&&ME){memP[ME.id+'/'+k]=v;const {error}=await sb.storage.from('photos').upload(ME.id+'/'+k+'.jpg',d2b(v),{upsert:true,contentType:'image/jpeg'});if(error)toast(error.message);return}try{const d=await dbp;if(d)d.transaction('p','readwrite').objectStore('p').put(v,k)}catch(e){}};
+const pGet=async k=>{if(sb&&ME)return pGetU(ME.id,k);if(memP[k])return memP[k];try{const d=await dbp;if(!d)return null;return await new Promise(r=>{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}};
+const pKey=(d,i)=>d+'_'+i;
+const shrink=f=>new Promise(r=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const sc=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*sc|0;c.height=im.height*sc|0;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.75))};im.onerror=()=>r(null);im.src=u});
+const fillPhotos=()=>document.querySelectorAll('img[data-pk]').forEach(async el=>{const v=el.dataset.pu?await pGetU(el.dataset.pu,el.dataset.pk):await pGet(el.dataset.pk);if(v){el.src=v;el.hidden=false;const s=el.nextElementSibling;if(s&&s.classList.contains('phl'))s.hidden=true}});
+let todaySides=new Set();
+
+function measCard(){
+ const m=S.meas,f=m[0],l=m[m.length-1];
+ let h=`<div class="card"><h2>${t('measT')}</h2><p class="mute">${t('measB')}</p>`;
+ if(m.length>1){const dw=(l.w-f.w).toFixed(1);h+=`<p><span class="streak">${esc(l.w)} kg</span> <span class="tag">${dw>0?'+':''}${dw} kg ${t('since')}</span></p>`}
+ h+=m.slice(-5).reverse().map(x=>`<p class="small" style="margin:4px 0"><b>${esc(x.d)}</b> · ${x.w?esc(x.w)+' kg':''}${x.f?' · '+esc(x.f)+'%':''}</p>`).join('');
+ const withP=m.filter(x=>x.p&&x.p.length);
+ if(withP.length>1){const a=withP[0],z=withP[withP.length-1];h+=`<p class="small mute" style="margin:14px 0 6px">${t('compare')}: ${esc(a.d)} → ${esc(z.d)}</p>${t('sides').map((sd,i)=>a.p.includes(i)&&z.p.includes(i)?`<div class="cmpph"><figure><img data-pk="${pKey(a.d,i)}" alt="${sd} ${t('pStart')}" hidden><figcaption>${sd} · ${t('pStart')}</figcaption></figure><figure><img data-pk="${pKey(z.d,i)}" alt="${sd} ${t('pNow')}" hidden><figcaption>${sd} · ${t('pNow')}</figcaption></figure></div>`:'').join('')}`}
+ const td=iso(today);
+ h+=`<label style="margin-top:16px">${t('photos')}</label><div class="ph">${t('sides').map((sd,i)=>`<label class="phs"><input type="file" accept="image/*" data-photo="${i}" aria-label="${sd}"><img data-pk="${pKey(td,i)}" alt="${sd}" hidden><span class="phl">+ ${sd}</span><b class="phn">${sd}</b></label>`).join('')}</div><p class="small mute" style="margin-top:8px">${t('photoTip')}</p>`;
+ return h+`<div class="row"><div><label for="mw">${t('kg')}</label><input id="mw" type="number" step="0.1" inputmode="decimal"></div><div><label for="mf">${t('fat')}</label><input id="mf" type="number" step="0.1" inputmode="decimal"></div></div><button class="btn goldb" id="measAdd" style="margin-top:14px">${t('measAdd')}</button></div>`}
+
+function goalSummary(){
+ let h=`<p class="small mute" style="margin-top:8px">${t('myGoal')}</p><h1>${esc(S.goal.what)}</h1><span class="tag">${t('areas')[S.area]}</span>`;
+ if(S.goal.measure||S.why.some(Boolean))h+=`<div class="card">${S.goal.measure?`<p class="mute small">${t('gMeasure')}</p><p>${esc(S.goal.measure)}</p>`:''}${S.why.some(Boolean)?`<p class="mute small">${t('why3')}</p><p style="margin:0">${esc(S.why[2]||S.why[0])}</p>`:''}</div>`;
+ if(has('expedition'))h+=`<div class="card"><h2>${t('g4')}</h2>${S.ms.map((m,i)=>!m?'':`<div class="ms"><span>${(i+1)*30}</span><div>${esc(m)}</div></div>`).join('')}<p class="mute small" style="margin-top:12px">${t('wk')}</p>${S.wk.filter(Boolean).map(w=>`<p>✓ ${esc(w)}</p>`).join('')}</div>`;
+ else h+=lockCard(t('g4b'));
+ if(has('expedition'))h+=measCard();
+ return h+`<button class="btn alt" data-step="0" style="margin-top:6px">${t('edit')}</button>`}
+
+
+function sessFor(d){if(PRESET&&PRESET.training){const x=PRESET.training[jd(d)];return x?{i:jd(d),s:x}:null}const i=SCHED[jd(d)];return i===undefined?null:{i,s:t('sess')[i]}}
+const coachTag=()=>`<span class="tag">${has('commit')?t('tElwin'):t('tTeam')}</span>`;
+function vTraining(){
+ let h=`<h1 style="margin-top:8px">${t('tTitle')}</h1>`;
+ if(!has('expedition'))return h+lockCard(t('lockTr'));
+ const mon=addDays(today,-jd(today)),wd=new Intl.DateTimeFormat(S.lang,{weekday:'short'});
+ h+=`${coachTag()} <span class="tag">${t('tWeek')} ${Math.ceil(dayNo()/7)}</span><p class="mute" style="margin-top:10px">${PRESET&&PRESET.tSub?PRESET.tSub:t('tSub')}</p>`;
+ h+=`<div class="days">${Array.from({length:7},(_,i)=>{const d=addDays(mon,i),ss=sessFor(d),lg=S.train[iso(d)]||{},n=ss?ss.s[1].filter((_,j)=>lg[j]).length:0,full=ss&&n===ss.s[1].length;return `<button class="day ${i===selDay?'sel':''} ${full?'on':''}" data-sel="${i}"><span>${wd.format(d).slice(0,2)}<br>${ss?'●':'·'}</span></button>`}).join('')}</div>`;
+ const d=addDays(mon,selDay),ss=sessFor(d);
+ if(!ss)return h+`<div class="card"><h2>${t('rest')}</h2><p class="mute" style="margin:0">${t('restB')}</p></div>`;
+ const lg=S.train[iso(d)]||{},n=ss.s[1].filter((_,j)=>lg[j]).length;
+ h+=`<div class="card ${n===ss.s[1].length?'gold':''}"><p class="small mute" style="margin:0">${n}/${ss.s[1].length}${n===ss.s[1].length?' · '+t('doneAll'):''}</p><h2>${ss.s[0]}</h2>${ss.s[1].map(([a,b],j)=>`<button class="area ex ${lg[j]?'on':''}" data-ex="${j}" data-exd="${iso(d)}"><span class="chk">${lg[j]?'✓':''}</span><span><b>${esc(a)}</b>${b?`<span class="small mute">${esc(b)}</span>`:''}</span></button>`).join('')}</div>`;
+ return h}
+function vFood(){
+ let h=`<h1 style="margin-top:8px">${t('fTitle')}</h1>`;
+ if(!has('expedition'))return h+lockCard(t('lockTr'));
+ const k=iso(today),f=S.food[k]||(S.food[k]={w:0,m:{}});
+ h+=`${coachTag()}<p class="mute" style="margin-top:10px">${t('fSub')}</p>`;
+ h+=`<div class="card"><h2>${t('plate')}</h2><div class="plate"><div class="pl" aria-hidden="true"></div><ul class="leg">${t('plateItems').map((x,i)=>`<li><i class="c${i}"></i>${x}</li>`).join('')}</ul></div></div>`;
+ h+=`<div class="card"><div class="row" style="align-items:baseline"><h2>${t('water')}</h2><p class="mute" style="flex:0 0 auto;margin:0">${f.w}/8 ${t('glasses')}</p></div><div class="days" style="grid-template-columns:repeat(8,minmax(0,1fr))">${Array.from({length:8},(_,i)=>`<button class="day ${i<f.w?'on':''}" data-water="${i+1}" aria-label="${i+1}">💧</button>`).join('')}</div></div>`;
+ h+=`<h2 style="margin-top:18px">${t('mealsT')}</h2>`+t('meals').map(([m,o],i)=>`<div class="card"><p class="small mute" style="margin:0">${m}</p><p style="margin:4px 0 0"><b>${o[0]}</b></p><p class="mute small" style="margin:2px 0 10px">${t('or')} ${o[1]}</p><button class="btn ${f.m[i]?'goldb':'alt'}" data-meal="${i}" style="min-height:42px;font-size:14px">${f.m[i]?'✓ ':''}${t('mealOk')}</button></div>`).join('');
+ return h+`<p class="small mute">${t('fNote')}</p>`}
+
+
+const fill=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,x)=>o[x]);
+function compliment(){
+ const ds=Array.from({length:7},(_,i)=>iso(addDays(today,-i))),P=[];
+ const tr=ds.filter(d=>{const ss=sessFor(new Date(d));const lg=S.train[d]||{};return ss&&ss.s[1].every((_,j)=>lg[j])}).length;
+ if(tr)P.push(fill('cTrain',{n:tr}));
+ S.habits.forEach(h=>{const n=ds.filter(d=>h.log[d]).length;if(n>=3)P.push(fill('cHabit',{n,h:esc(h.b)}))});
+ const ws=ds.map(d=>(S.food[d]||{}).w||0).filter(Boolean);if(ws.length)P.push(fill('cWater',{n:Math.round(ws.reduce((a,b)=>a+b,0)/ws.length)}));
+ const ml=ds.reduce((a,d)=>a+Object.values((S.food[d]||{}).m||{}).filter(Boolean).length,0);if(ml>=3)P.push(fill('cMeal',{n:ml}));
+ const hp=S.happy.filter(x=>ds.includes(x.d)).length;if(hp)P.push(fill('cHappy',{n:hp}));
+ const ck=S.checkins.filter(c=>ds.includes(c.d)&&c.g).pop();if(ck)P.push(fill('cGood',{g:esc(ck.g)}));
+ const w=Math.ceil(dayNo()/7);
+ return `<div class="card comp"><p class="small mute" style="margin:0">${t('compT')} · ${t('tWeek')} ${w}</p>${P.length?`<h2 style="margin:6px 0 8px">${t('compIntro')[w%3]} ⭐</h2><ul>${P.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p style="margin:6px 0 0">${t('compNone')}</p>`}</div>`}
+function happyCard(){
+ return `<div class="card"><h2>${t('hapT')}</h2><label for="hapIn" style="margin-top:0">${t('hapQ')}</label><div class="row"><input id="hapIn" placeholder="${t('hapPh')}" style="flex:3 1 180px"><button class="btn goldb" id="hapAdd" style="flex:1 1 90px">${t('hapSave')}</button></div>${S.happy.length?`<p class="small mute" style="margin:14px 0 4px">${t('hapList')} · ${S.happy.length}</p>${S.happy.slice(0,4).map(x=>`<p class="happy"><span>☀</span> ${esc(x.x)} <span class="small mute">${esc(x.d.slice(5))}</span></p>`).join('')}`:''}</div>`}
+function envCards(){
+ const items=[...t('envItems'),...S.env.own];
+ let h=`<div class="card"><h2>${t('envT')}</h2><p class="mute">${t('envB')}</p>${items.map((x,i)=>`<button class="area ex ${S.env.c.includes(i)?'on':''}" data-env="${i}"><span class="chk">${S.env.c.includes(i)?'✓':''}</span><span><b style="font-weight:500">${esc(x)}</b></span></button>`).join('')}<label for="envIn">${t('envAdd')}</label><div class="row"><input id="envIn" placeholder="${t('envPh')}" style="flex:3 1 180px"><button class="btn alt" id="envAdd" style="flex:1 1 90px">${t('add')}</button></div></div>`;
+ h+=`<div class="card"><h2>${t('evT')}</h2><p class="mute">${t('evB')}</p><label for="evN">${t('evName')}</label><input id="evN" data-ev="n" value="${esc(S.event.n)}"><label for="evD">${t('evDate')}</label><input id="evD" type="date" data-ev="d" value="${esc(S.event.d)}"></div>`;
+ return h}
+function eventCard(){if(!has('expedition')||!S.event.n||!S.event.d)return '';const n=Math.ceil((new Date(S.event.d)-today)/864e5);if(n<0)return '';return `<a class="card" href="#habits" style="display:flex;justify-content:space-between;gap:12px;align-items:center;color:inherit;text-decoration:none"><span><span class="small mute">${t('evT')}</span><br><b>${esc(S.event.n)}</b></span><span class="tag" style="flex:none">${fill('daysTo',{n})}</span></a>`}
+
+const cap=x=>x[0].toUpperCase()+x.slice(1);
+const DN=['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'];
+const trainToText=o=>!o?'':Object.keys(o).sort().map(k=>`${cap(DN[+k])}: ${o[k][0]}\n`+o[k][1].map(([a,b])=>`- ${a}${b?' | '+b:''}`).join('\n')).join('\n\n');
+const textToTrain=txt=>{const o={};let c=null;txt.split('\n').forEach(l=>{const m=l.match(/^\s*(maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)\s*[:–-]\s*(.*)$/i);if(m){c=DN.indexOf(m[1].toLowerCase());o[c]=[m[2].trim(),[]];return}const e=l.match(/^\s*[-•*]\s*(.+)$/);if(e&&c!==null){const [a,b]=e[1].split('|');o[c][1].push([a.trim(),(b||'').trim()])}});return Object.keys(o).length?o:null};
+const coachNote=()=>PROF&&PROF.coach_note?`<div class="card comp"><p class="small mute" style="margin:0">${t('fromCoach')} ${esc(CONFIG.coachName)}</p><p style="margin:6px 0 0;white-space:pre-line">${esc(PROF.coach_note)}</p></div>`:'';
+const acctBar=()=>`<div class="demo">${PROF&&PROF.role==='coach'?`<a class="btn alt" href="#coach" style="width:auto;min-height:36px;font-size:13px;padding:0 12px">Coach</a>`:''}<span class="mute">${esc(ME.email)}</span><button class="btn alt" id="logout" style="width:auto;min-height:36px;font-size:13px;padding:0 12px">${t('logout')}</button></div>`;
+function renderLogin(msg){
+ document.getElementById('langs').innerHTML=['nl','en','pt'].map(l=>`<button class="${S.lang===l?'on':''}" data-lang="${l}">${l.toUpperCase()}</button>`).join('');
+ document.getElementById('nav').innerHTML='';
+ view.innerHTML=`<h1 style="margin-top:24px">${t('loginT')}</h1><p class="mute">${t('loginB')}</p><label for="lem">E-mail</label><input id="lem" type="email" autocomplete="email" inputmode="email"><button class="btn goldb" id="lgo" style="margin-top:14px">${t('loginBtn')}</button>${msg?`<p class="tag" style="margin-top:14px">${esc(msg)}</p>`:''}`}
+async function loadCoach(){const {data:ps,error}=await sb.from('profiles').select('*').neq('id',ME.id).order('created_at');if(error){toast(error.message);return}const {data:ss}=await sb.from('client_state').select('*');CO=(ps||[]).map(p=>({p,s:((ss||[]).find(x=>x.user_id===p.id)||{}).data||{}}));render()}
+function vCoach(){
+ if(!PROF||PROF.role!=='coach')return `<h1 style="margin-top:8px">Coach</h1>`;
+ if(!CO){loadCoach();return `<h1 style="margin-top:8px">${t('clients')}</h1><p class="mute">…</p>`}
+ if(!CO.length)return `<h1 style="margin-top:8px">${t('clients')}</h1><p class="mute">${t('noClients')}</p>`;
+ const ds=Array.from({length:7},(_,i)=>iso(addDays(today,-i)));
+ return `<h1 style="margin-top:8px">${t('clients')}</h1>`+CO.map(({p,s})=>{
+  const day=Math.max(1,Math.floor((today-new Date(p.start_date))/864e5)+1);
+  const hab=(s.habits||[]).map(h=>`${esc(h.b)}: ${ds.filter(d=>h.log&&h.log[d]).length}/7`).join('<br>');
+  const ck=(s.checkins||[]).slice(-1)[0],m=s.meas||[],mp=m.filter(x=>x.p&&x.p.length),sel=mp.length?[...new Set([mp[0],mp[mp.length-1]])]:[];
+  return `<details class="card"><summary style="cursor:pointer;list-style:none"><div class="row" style="align-items:center"><div><h2 style="margin:0">${esc(p.name||p.email)}</h2><p class="small mute" style="margin:0">${esc(p.email)} · ${t('day')} ${day}</p></div><span class="tag" style="flex:0 0 auto">${cap(p.plan)}</span></div></summary>
+  <p class="small mute" style="margin:14px 0 2px">${t('myGoal')}</p><p>${esc(s.goal&&s.goal.what||'–')}</p>
+  ${hab?`<p class="small mute" style="margin:0 0 2px">${t('habits')} · 7 d</p><p>${hab}</p>`:''}
+  ${ck?`<p class="small mute" style="margin:0 0 2px">${t('cT')} · ${esc(ck.d)}</p><p>${t('energy')} ${ck.e}/5 · ${t('sleep')} ${ck.s}/5<br>${esc(ck.g||'')}${ck.a?' · '+esc(ck.a):''}${ck.x?`<br><b>${esc(ck.x)}</b>`:''}</p>`:''}
+  ${m.length?`<p class="small mute" style="margin:0 0 2px">${t('measT')}</p><p>${m.slice(-3).map(x=>`${esc(x.d)}${x.w?': '+esc(x.w)+' kg':''}`).join(' · ')}</p>`:''}
+  ${sel.length?`<div class="cmpph">${sel.flatMap(x=>x.p.map(i=>`<figure><img data-pu="${esc(p.id)}" data-pk="${esc(x.d)}_${i}" hidden alt=""><figcaption>${t('sides')[i]} · ${esc(x.d)}</figcaption></figure>`)).join('')}</div>`:''}
+  <label for="cp-${esc(p.id)}">${t('plans')}</label><select id="cp-${esc(p.id)}">${['compass','expedition','commit'].map(x=>`<option value="${x}" ${x===p.plan?'selected':''}>${cap(x)}</option>`).join('')}</select>
+  <label for="cn-${esc(p.id)}">${t('fromCoach')} ${esc(CONFIG.coachName)}</label><textarea id="cn-${esc(p.id)}">${esc(p.coach_note||'')}</textarea>
+  <label for="ct-${esc(p.id)}">${t('tTitle')}</label><p class="small mute" style="margin:0 0 6px">${t('trainHelp')}</p><textarea id="ct-${esc(p.id)}" style="min-height:220px;font-size:14px" placeholder="Maandag: Kracht&#10;- Squat | 3×8&#10;- Bench press | 3×8">${esc(trainToText(p.training))}</textarea>
+  <label for="cs-${esc(p.id)}">${t('tSubLbl')}</label><input id="cs-${esc(p.id)}" value="${esc(p.training_note||'')}">
+  <button class="btn goldb" data-csave="${esc(p.id)}" style="margin-top:14px">${t('save')}</button></details>`}).join('')}
+async function boot(){
+ if(!sb){render();return}
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){renderLogin();return}
+ ME=session.user;KEY='n90-'+ME.id;
+ const {data:prof}=await sb.from('profiles').select('*').eq('id',ME.id).maybeSingle();
+ PROF=prof||{plan:'compass',role:'client'};
+ const {data:st}=await sb.from('client_state').select('data').eq('user_id',ME.id).maybeSingle();
+ const lang=S.lang;S=st&&st.data&&st.data.goal?st.data:Object.assign(BLANK(),{lang});norm();
+ S.plan=PROF.plan;if(PROF.start_date)S.start=PROF.start_date;S.sample=false;
+ PRESET=PROF.training?{training:PROF.training,tSub:PROF.training_note}:null;
+ if(PROF.role==='coach'&&!location.hash)location.hash='coach';
+ render()}
+
+function vHabits(){
+ let h=`<h1 style="margin-top:8px">${t('habits')}</h1>`;
+ if(!has('expedition'))return h+lockCard();
+ h+=`<p class="mute">${t('hRule')}</p>`;
+ const days=Array.from({length:7},(_,i)=>addDays(today,i-6));
+ const wd=new Intl.DateTimeFormat(S.lang,{weekday:'narrow'});
+ h+=S.habits.map((x,i)=>`<div class="card habit"><div class="row" style="align-items:center"><div>${x.a?`<p class="small mute" style="margin:0">${after()} ${esc(x.a)}</p>`:''}<h2 style="margin:0">${esc(x.b)}</h2></div><div style="flex:0 0 auto;text-align:right"><div class="streak">${streak(x)}</div><div class="small mute">${t('streak')}</div></div></div><div class="days">${days.map(d=>`<button class="day ${x.log[iso(d)]?'on':''}" data-h="${i}" data-d="${iso(d)}" aria-label="${iso(d)}">${wd.format(d)}</button>`).join('')}</div><button class="btn alt" data-del="${i}" style="min-height:40px;font-size:14px">${t('del')}</button></div>`).join('');
+ if(S.habits.length<2)h+=`<div class="card"><h2>${t('hNew')}</h2><label for="ha">${t('hAnchor')}</label><input id="ha" placeholder="${t('hAnchorPh')}"><label for="hb">${t('hAct')}</label><input id="hb" placeholder="${t('hActPh')}"><button class="btn goldb" id="hadd" style="margin-top:14px">${t('hAdd')}</button></div>`;
+ else h+=`<p class="tag">${t('hMax')}</p>`;
+ h+=envCards();
+ h+=`<div class="card"><h2>${t('lessons')}</h2>${t('ls').map(([a,b])=>`<details class="lesson"><summary>${a}</summary><p class="mute">${b}</p></details>`).join('')}</div>`;
+ return h}
+
+function vCheckin(){
+ let h=`<h1 style="margin-top:8px">${t('cT')}</h1><p class="mute">${t('cB')}</p>`;
+ if(!has('expedition'))return h+lockCard(t('lockC'))+(S.plan==='compass'?callCard():'');
+ const sl=(id,k)=>`<label for="${id}">${t(k)}</label><div class="days" style="grid-template-columns:repeat(5,minmax(0,1fr))">${[1,2,3,4,5].map(n=>`<button class="day" data-scale="${id}" data-v="${n}">${n}</button>`).join('')}</div>`;
+ h+=`<div class="card">${sl('ce','energy')}${sl('cs','sleep')}<label for="cg">${t('good')}</label><textarea id="cg"></textarea><label for="ca">${t('adjust')}</label><textarea id="ca"></textarea>${has('commit')?`<label for="cx">${t('toElwin')}</label><textarea id="cx"></textarea>`:''}<button class="btn goldb" id="csend" style="margin-top:14px">${t('send')}</button></div>`;
+ if(has('commit'))h+=callCard();
+ if(S.checkins.length)h+=`<div class="card"><h2>${t('history')}</h2>${S.checkins.slice().reverse().map(c=>`<p><b>${esc(c.d)}</b> · ${t('energy')} ${c.e}/5 · ${t('sleep')} ${c.s}/5<br><span class="mute">${esc(c.g)}${c.a?' · '+esc(c.a):''}</span></p>`).join('')}</div>`;
+ return h}
+
+function vPlans(){
+ const P=[['compass','pC'],['expedition','pE'],['commit','pK']];
+ let h=`<h1 style="margin-top:8px">${t('pTitle')}</h1><p class="mute">${t('pSub')}</p>`;
+ h+=P.map(([id,k])=>{const [n,sub,f]=t(k);const cur=S.plan===id;return `<div class="card plan ${id==='expedition'?'gold':''}">${id==='expedition'?`<span class="tag" style="background:var(--goldink);color:var(--gold)">${t('popular')}</span>`:''}<h2 style="margin-top:8px">${n}</h2><p class="mute" style="margin-top:-6px">${sub}</p><div class="price">€${PRICES[id]} <small>${t('pm')}</small></div><p class="small" style="margin:10px 0 0"><b>${t('sup')}:</b> ${t({compass:'supC',expedition:'supE',commit:'supK'}[id])}</p><ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul>${cur?`<button class="btn alt" disabled>${t('current')}</button>`:`<button class="btn ${id==='expedition'?'':'goldb'}" data-buy="${id}">${t('choose')} ${n}</button>`}</div>`}).join('');
+ h+=`<p class="small mute">${t('payFull')}</p>`;
+ h+=`<div class="card"><h2>${t('cmpT')}</h2><table class="cmp"><thead><tr><th></th><th>Compass</th><th>Expedition</th><th>Commit</th></tr></thead><tbody>${t('cmpRows').map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="${v==='–'?'no':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`+callCard();
+ return h}
+
+function render(){
+ if(sb&&!ME){renderLogin();return}
+ document.documentElement.lang=S.lang;
+ const tab=ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+ document.getElementById('langs').innerHTML=['nl','en','pt'].map(l=>`<button class="${S.lang===l?'on':''}" data-lang="${l}">${l.toUpperCase()}</button>`).join('');
+ document.getElementById('nav').innerHTML=TABS.map(k=>`<a href="#${k}" class="${k===tab?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${t(k)}</a>`).join('');
+ view.innerHTML={today:vToday,goals:vGoals,training:vTraining,food:vFood,habits:vHabits,checkin:vCheckin,plans:vPlans,coach:vCoach}[tab]()+(ME?acctBar():PRESET?'':
+  `<div class="demo"><span class="mute">${t('demo')}</span><select id="demoPlan">${['compass','expedition','commit'].map(p=>`<option value="${p}" ${S.plan===p?'selected':''}>${p[0].toUpperCase()+p.slice(1)}</option>`).join('')}</select><button class="btn alt" id="reset" style="width:auto;min-height:36px;font-size:13px;padding:0 12px">${t('reset')}</button></div>${S.sample?`<p class="small mute">${t('sample')}</p>`:''}`);
+ fillPhotos();
+}
+
+let resetArm=false;
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button,[data-area]');if(!b)return;const ds=b.dataset;
+ if(ds.lang){S.lang=ds.lang;save();render();return}
+ if(b.id==='lgo'){const em=document.getElementById('lem').value.trim();if(!em)return;b.disabled=true;const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});renderLogin(error?error.message:t('loginSent'));return}
+ if(b.id==='logout'){await sb.auth.signOut();location.hash='';location.reload();return}
+ if(ds.csave){const id=ds.csave,g=x=>document.getElementById(x+id);const upd={plan:g('cp-').value,coach_note:g('cn-').value.trim()||null,training:textToTrain(g('ct-').value),training_note:g('cs-').value.trim()||null};const {error}=await sb.from('profiles').update(upd).eq('id',id);toast(error?error.message:t('saved'));if(!error)Object.assign(CO.find(c=>c.p.id===id).p,upd);return}
+ if(ds.area!==undefined&&!e.target.matches('input')){S.area=+ds.area;save();render();return}
+ if(ds.step!==undefined){const n=+ds.step,max=has('expedition')?4:3;S.step=n;if(n>=max){S.goal.what?toast(t('saved')):(S.step=2)}save();render();scrollTo(0,0);return}
+ if(ds.tick!==undefined){const h=S.habits[+ds.tick],k=iso(today);h.log[k]?delete h.log[k]:h.log[k]=true;save();render();return}
+ if(ds.h!==undefined){const h=S.habits[+ds.h];h.log[ds.d]?delete h.log[ds.d]:h.log[ds.d]=true;save();render();return}
+ if(b.id==='measAdd'){const w=parseFloat(document.getElementById('mw').value),f=parseFloat(document.getElementById('mf').value);if(!w&&!todaySides.size)return;const td=iso(today),prev=S.meas.find(x=>x.d===td);const e={d:td,w:w||(prev?prev.w:null),f:isNaN(f)?(prev?prev.f:null):f,p:[...new Set([...(prev&&prev.p||[]),...todaySides])].sort()};if(prev)Object.assign(prev,e);else S.meas.push(e);save();toast(t('saved'));render();return}
+ if(b.id==='hapAdd'){const v=document.getElementById('hapIn').value.trim();if(!v)return;S.happy.unshift({d:iso(today),x:v});save();toast('☀');render();return}
+ if(ds.env!==undefined){const i=+ds.env,c=S.env.c;c.includes(i)?c.splice(c.indexOf(i),1):c.push(i);save();render();return}
+ if(b.id==='envAdd'){const v=document.getElementById('envIn').value.trim();if(!v)return;S.env.own.push(v);S.env.c.push(t('envItems').length+S.env.own.length-1);save();render();return}
+ if(ds.sel!==undefined){selDay=+ds.sel;render();return}
+ if(ds.ex!==undefined){const L=S.train[ds.exd]||(S.train[ds.exd]={});L[ds.ex]?delete L[ds.ex]:L[ds.ex]=true;save();render();return}
+ if(ds.water){const f=S.food[iso(today)];const n=+ds.water;f.w=f.w===n?n-1:n;save();render();return}
+ if(ds.meal!==undefined){const f=S.food[iso(today)];f.m[ds.meal]=!f.m[ds.meal];save();render();return}
+ if(ds.del!==undefined){S.habits.splice(+ds.del,1);save();render();return}
+ if(b.id==='hadd'){const a=document.getElementById('ha').value.trim(),c=document.getElementById('hb').value.trim();if(!c)return;S.habits.push({a,b:c,log:{}});save();render();return}
+ if(ds.scale){b.parentElement.querySelectorAll('.day').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(b.id==='csend'){const v=id=>{const o=document.querySelector(`[data-scale=${id}].on`);return o?+o.dataset.v:3};const g=document.getElementById('cg').value.trim(),a=document.getElementById('ca').value.trim();S.checkins.push({d:iso(today),e:v('ce'),s:v('cs'),g,a,x:((document.getElementById('cx')||{}).value||'').trim()});save();toast(t('sent'));render();return}
+ if(ds.buy){const u=CONFIG.stripe[ds.buy];if(u)location.href=u;else toast(t('payNote'));return}
+ if(b.id==='reset'){if(!resetArm){resetArm=true;b.textContent=t('resetQ');return}resetArm=false;const l=S.lang,p=S.plan;S={lang:l,plan:p,start:iso(today),step:0,scores:[5,5,5,5,5,5],area:0,why:['','',''],goal:{what:'',measure:'',conf:7},ms:['','',''],wk:['','',''],habits:[],checkins:[],train:{},food:{},meas:[],happy:[],env:{c:[],own:[]},event:{n:'',d:''}};save();render();return}
+});
+document.addEventListener('input',e=>{
+ const d=e.target.dataset;
+ if(d.score!==undefined){S.scores[+d.score]=+e.target.value;e.target.previousElementSibling.textContent=e.target.value+'/10'}
+ if(d.why!==undefined)S.why[+d.why]=e.target.value;
+ if(d.g){S.goal[d.g]=d.g==='conf'?+e.target.value:e.target.value;if(d.g==='conf'){document.getElementById('gcv').textContent=e.target.value;document.getElementById('gch').hidden=+e.target.value>=7}}
+ if(d.ms!==undefined)S.ms[+d.ms]=e.target.value;
+ if(d.wk!==undefined)S.wk[+d.wk]=e.target.value;
+ if(d.ev)S.event[d.ev]=e.target.value;
+ save();
+});
+document.addEventListener('change',async e=>{if(e.target.dataset&&e.target.dataset.photo!==undefined&&e.target.files[0]){const i=+e.target.dataset.photo,v=await shrink(e.target.files[0]);if(!v)return;await pPut(pKey(iso(today),i),v);todaySides.add(i);{const pr=S.meas.find(x=>x.d===iso(today));if(pr){pr.p=[...new Set([...(pr.p||[]),i])].sort();save()}}const im=e.target.nextElementSibling;im.src=v;im.hidden=false;im.nextElementSibling.hidden=true;return}
+ if(e.target.id==='demoPlan'){S.plan=e.target.value;const max=has('expedition')?4:3;if(S.step>max)S.step=max;save();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.area!==undefined&&!e.target.matches('input'))e.target.click()});
+addEventListener('hashchange',()=>{if(location.hash==='#coach')CO=null;render();scrollTo(0,0)});
+if(sb)sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&!ME)boot()});
+boot();
+}
+</script>
+</body>
+</html>
