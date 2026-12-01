@@ -37,7 +37,7 @@ create trigger on_auth_user_created after insert on auth.users
 create or replace function public.protect_profile() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if not is_coach() then
+  if auth.uid() is not null and not is_coach() then  -- SQL Editor (geen gebruiker) mag alles
     new.role := old.role; new.plan := old.plan; new.start_date := old.start_date;
     new.training := old.training; new.training_note := old.training_note; new.coach_note := old.coach_note;
   end if;
